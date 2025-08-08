@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pet Care Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Quicksand:wght@500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: 'Quicksand', 'Montserrat', Arial, sans-serif;
+            background: url('https://images.unsplash.com/photo-1518717758536-85ae29035b6d?auto=format&fit=crop&w=1500&q=80') no-repeat center center fixed;
+            background-size: cover;
+            position: relative;
+        }
+        .bg-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: linear-gradient(135deg, rgba(33,150,243,0.7) 0%, rgba(156,39,176,0.5) 60%, rgba(255,255,255,0.7) 100%);
+            z-index: 0;
+        }
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 3em auto;
+            background: linear-gradient(120deg, #fff 70%, #e1bee7 100%);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(33,150,243,0.18);
+            padding: 2.5em 3em;
+        }
+        h1, h2 {
+            font-family: 'Montserrat', Arial, sans-serif;
+            color: #7c4dff;
+            text-align: center;
+            font-size: 2.3em;
+            margin-bottom: 0.5em;
+            letter-spacing: 2px;
+        }
+        .nav-btns {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1em;
+            margin-bottom: 2em;
+        }
+        .nav-btns button {
+            background: linear-gradient(90deg, #1976d2 60%, #7c4dff 100%);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-family: 'Montserrat', Arial, sans-serif;
+            cursor: pointer;
+            padding: 0.7em 1.3em;
+            box-shadow: 0 2px 8px rgba(33,150,243,0.12);
+            transition: background 0.2s;
+        }
+        .nav-btns button.active, .nav-btns button:hover {
+            background: linear-gradient(90deg, #1565c0 60%, #8e24aa 100%);
+        }
+        .login-form, .register-form {
+            background: #e3f2fd;
+            border-radius: 18px;
+            box-shadow: 0 2px 16px rgba(156,39,176,0.12);
+            padding: 2em;
+            margin-bottom: 2em;
+            text-align: center;
+        }
+        .login-form h2, .register-form h2 {
+            color: #7c4dff;
+            font-size: 2em;
+        }
+        .login-links {
+            margin-top: 1em;
+            display: flex;
+            justify-content: space-between;
+            font-size: 1em;
+        }
+        .login-links a {
+            color: #7c4dff;
+            text-decoration: underline;
+            cursor: pointer;
+            font-family: 'Quicksand', Arial, sans-serif;
+            transition: color 0.2s;
+        }
+        .login-links a:hover {
+            color: #1976d2;
+        }
+        label {
+            display: block;
+            margin-top: 1.2em;
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1em;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.8em;
+            margin-top: 0.4em;
+            border: 1px solid #90caf9;
+            border-radius: 10px;
+            font-size: 1em;
+            background: #e3f2fd;
+            transition: border-color 0.2s;
+            font-family: 'Quicksand', Arial, sans-serif;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #7c4dff;
+            outline: none;
+        }
+        button[type="submit"], .logout-btn {
+            margin-top: 1.2em;
+            padding: 0.8em 2em;
+            background: linear-gradient(90deg, #1976d2 60%, #7c4dff 100%);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-family: 'Montserrat', Arial, sans-serif;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(33,150,243,0.12);
+            transition: background 0.2s;
+        }
+        button[type="submit"]:hover, .logout-btn:hover {
+            background: linear-gradient(90deg, #1565c0 60%, #8e24aa 100%);
+        }
+        .pet-details, .customer-details, .reviews-list, .forum-list {
+            margin-top: 2em;
+        }
+        .pet-card, .customer-card, .review-card, .forum-card {
+            background: linear-gradient(90deg, #e3f2fd 80%, #ede7f6 100%);
+            border-left: 8px solid #7c4dff;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(33,150,243,0.08);
+            padding: 1.5em 2em;
+            margin-bottom: 1.5em;
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5em;
+            transition: box-shadow 0.2s;
+        }
+        .pet-card:hover, .customer-card:hover, .review-card:hover, .forum-card:hover {
+            box-shadow: 0 4px 24px rgba(33,150,243,0.18);
+        }
+        .pet-avatar, .customer-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #7c4dff;
+            background: #fff;
+        }
+        .pet-info, .customer-info, .review-info, .forum-info {
+            flex: 1;
+        }
+        .pet-info h3, .customer-info h3, .review-info h3, .forum-info h3 {
+            margin: 0 0 0.3em 0;
+            color: #1976d2;
+            font-size: 1.2em;
+            font-family: 'Montserrat', Arial, sans-serif;
+        }
+        .pet-info p, .customer-info p, .review-info p, .forum-info p {
+            margin: 0.2em 0;
+            color: #333;
+            font-size: 1em;
+        }
+        .plan-section {
+            margin-top: 1em;
+            padding: 0.7em 1em;
+            background: linear-gradient(90deg, #bbdefb 80%, #e1bee7 100%);
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        .plan-label {
+            font-weight: 600;
+            color: #7c4dff;
+        }
+        .logout-message {
+            text-align: center;
+            color: #7c4dff;
+            margin-top: 3em;
+        }
+        .enquiry-form {
+            background: linear-gradient(90deg, #e3f2fd 80%, #ede7f6 100%);
+            border-left: 6px solid #7c4dff;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(33,150,243,0.08);
+            padding: 2em;
+            margin-top: 2em;
+        }
+        .enquiry-form h2 {
+            margin-bottom: 0.5em;
+        }
+        .enquiry-email {
+            text-align: center;
+            font-size: 1.1em;
+            color: #1565c0;
+            margin-bottom: 1em;
+        }
+        .about-section, .tips-section {
+            background: linear-gradient(90deg, #e3f2fd 80%, #ede7f6 100%);
+            border-left: 6px solid #7c4dff;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(33,150,243,0.08);
+            padding: 2em;
+            margin-top: 2em;
+        }
+        .about-section p, .tips-section ul {
+            color: #333;
+            font-size: 1.1em;
+        }
+        .tips-section ul {
+            margin-top: 1em;
+            padding-left: 1.5em;
+        }
+        .tips-section li {
+            margin-bottom: 0.7em;
+        }
+        @media (max-width: 900px) {
+            .container {
+                padding: 1em;
+            }
+            .pet-card, .customer-card, .review-card, .forum-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.7em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-overlay"></div>
+    <div class="container" id="main-container">
+        <!-- Login Form -->
+        <form class="login-form" id="loginForm">
+            <h2>Login</h2>
+            <label>
+                Username:
+                <input type="text" id="username" required>
+            </label>
+            <label>
+                Password:
+                <input type="password" id="password" required>
+            </label>
+            <button type="submit">Login</button>
+            <div class="login-links">
+                <a id="forgotPassword">Forgotten password?</a>
+                <a id="showRegister">Create new account</a>
+            </div>
+        </form>
+        <!-- Registration Form -->
+        <form class="register-form" id="registerForm" style="display:none;">
+            <h2>Create New Account</h2>
+            <label>
+                Username:
+                <input type="text" id="regUsername" required>
+            </label>
+            <label>
+                Email:
+                <input type="email" id="regEmail" required>
+            </label>
+            <label>
+                Password:
+                <input type="password" id="regPassword" required>
+            </label>
+            <label>
+                Confirm Password:
+                <input type="password" id="regConfirmPassword" required>
+            </label>
+            <button type="submit">Register</button>
+            <div class="login-links">
+                <a id="backToLogin">Already have account?</a>
+            </div>
+        </form>
+        <!-- Navigation Buttons -->
+        <div class="nav-btns" id="navBtns" style="display:none;">
+            <button id="petNav" class="active">Pet Care Tracker</button>
+            <button id="customerNav">Customer Details</button>
+            <button id="enquiryNav">Enquiries</button>
+            <button id="reviewNav">User Reviews</button>
+            <button id="forumNav">Community Forum</button>
+            <button id="aboutNav">About Us</button>
+            <button id="tipsNav">Pet Care Tips</button>
+            <button id="logoutNav">Logout</button>
+        </div>
+        <!-- Pet Tracker Section -->
+        <div id="trackerSection" style="display:none;">
+            <h1>Pet Care Tracker</h1>
+            <form class="tracker-form" id="petForm">
+                <label>
+                    Pet Name:
+                    <input type="text" id="petName" required>
+                </label>
+                <label>
+                    Pet Type:
+                    <select id="petType" required>
+                        <option value="">Select Type</option>
+                        <option value="Dog">Dog</option>
+                        <option value="Cat">Cat</option>
+                        <option value="Bird">Bird</option>
+                        <option value="Rabbit">Rabbit</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </label>
+                <label>
+                    Activity:
+                    <select id="activity" required>
+                        <option value="Feeding">Feeding</option>
+                        <option value="Walk">Walk</option>
+                        <option value="Medication">Medication</option>
+                        <option value="Grooming">Grooming</option>
+                    </select>
+                </label>
+                <label>
+                    Date & Time:
+                    <input type="datetime-local" id="dateTime" required>
+                </label>
+                <label>
+                    Pet Photo (optional):
+                    <input type="url" id="petPhoto" placeholder="Paste image URL">
+                </label>
+                <div class="plan-section">
+                    <label class="plan-label">
+                        Plan:
+                        <select id="petPlan" required>
+                            <option value="">Select Plan</option>
+                            <option value="Grooming">Grooming</option>
+                            <option value="Medication Schedule">Medication Schedule</option>
+                            <option value="Veterinary Appointment">Veterinary Appointment</option>
+                            <option value="Training">Training</option>
+                            <option value="Playtime">Playtime</option>
+                        </select>
+                    </label>
+                    <label class="plan-label" style="margin-top:0.7em;">
+                        Duration:
+                        <input type="number" id="planDuration" min="1" style="width:80px;" required>
+                        <select id="planUnit" required style="width:100px;">
+                            <option value="hours">Hours</option>
+                            <option value="days">Days</option>
+                            <option value="weeks">Weeks</option>
+                        </select>
+                    </label>
+                </div>
+                <button type="submit">Add Pet Entry</button>
+            </form>
+            <div class="pet-details" id="petDetails"></div>
+        </div>
+        <!-- Customer Details Section -->
+        <div id="customerSection" style="display:none;">
+            <h1>Customer Details</h1>
+            <form class="customer-form" id="customerForm">
+                <label>
+                    Customer Name:
+                    <input type="text" id="customerName" required>
+                </label>
+                <label>
+                    Email:
+                    <input type="email" id="customerEmail" required>
+                </label>
+                <label>
+                    Phone:
+                    <input type="tel" id="customerPhone" required>
+                </label>
+                <label>
+                    Address:
+                    <input type="text" id="customerAddress" required>
+                </label>
+                <label>
+                    Customer Photo (optional):
+                    <input type="url" id="customerPhoto" placeholder="Paste image URL">
+                </label>
+                <button type="submit">Add Customer</button>
+            </form>
+            <div class="customer-details" id="customerDetails"></div>
+        </div>
+        <!-- Enquiries Section -->
+        <div id="enquirySection" style="display:none;">
+            <h1>Enquiries</h1>
+            <div class="enquiry-form">
+                <h2>Contact Us</h2>
+                <div class="enquiry-email">
+                    <strong>Email:</strong> <a href="mailto:owusubfjulius@gmail.com">owusubfjulius@gmail.com</a>
+                </div>
+                <form id="contactForm">
+                    <label>
+                        Your Name:
+                        <input type="text" id="contactName" required>
+                    </label>
+                    <label>
+                        Your Email:
+                        <input type="email" id="contactEmail" required>
+                    </label>
+                    <label>
+                        Message:
+                        <textarea id="contactMessage" rows="4" required></textarea>
+                    </label>
+                    <button type="submit">Send Enquiry</button>
+                </form>
+                <div id="contactSuccess" style="display:none; color:#7c4dff; text-align:center; margin-top:1em;">
+                    Thank you for your enquiry! We'll get back to you soon.
+                </div>
+            </div>
+        </div>
+        <!-- User Reviews Section -->
+        <div id="reviewSection" style="display:none;">
+            <h1>User Reviews</h1>
+            <form class="review-form" id="reviewForm">
+                <h2>Leave a Review</h2>
+                <label>
+                    Your Name:
+                    <input type="text" id="reviewName" required>
+                </label>
+                <label>
+                    Rating:
+                    <select id="reviewRating" required>
+                        <option value="">Select Rating</option>
+                        <option value="5">⭐⭐⭐⭐⭐</option>
+                        <option value="4">⭐⭐⭐⭐</option>
+                        <option value="3">⭐⭐⭐</option>
+                        <option value="2">⭐⭐</option>
+                        <option value="1">⭐</option>
+                    </select>
+                </label>
+                <label>
+                    Review:
+                    <textarea id="reviewText" rows="3" required></textarea>
+                </label>
+                <button type="submit">Submit Review</button>
+            </form>
+            <div class="reviews-list" id="reviewsList"></div>
+        </div>
+        <!-- Community Forum Section -->
+        <div id="forumSection" style="display:none;">
+            <h1>Community Forum</h1>
+            <form class="forum-form" id="forumForm">
+                <h2>Start a Discussion</h2>
+                <label>
+                    Your Name:
+                    <input type="text" id="forumName" required>
+                </label>
+                <label>
+                    Topic:
+                    <input type="text" id="forumTopic" required>
+                </label>
+                <label>
+                    Message:
+                    <textarea id="forumMessage" rows="3" required></textarea>
+                </label>
+                <button type="submit">Post</button>
+            </form>
+            <div class="forum-list" id="forumList"></div>
+        </div>
+        <!-- About Us Section -->
+        <div id="aboutSection" style="display:none;">
+            <h1>About Us</h1>
+            <div class="about-section">
+                <h2>Welcome to Pet Care Tracker!</h2>
+                <p>
+                    Pet Care Tracker is your all-in-one solution for managing your pets' health, activities, and appointments. 
+                    Our mission is to help pet owners provide the best care for their furry friends with easy tracking, tips, and a supportive community.
+                </p>
+                <p>
+                    Connect with other pet lovers, share experiences, and stay organized with our stylish, user-friendly platform.
+                </p>
+            </div>
+        </div>
+        <!-- Pet Care Tips Section -->
+        <div id="tipsSection" style="display:none;">
+            <h1>Pet Care Tips</h1>
+            <div class="tips-section">
+                <h2>Top Tips for Happy, Healthy Pets</h2>
+                <ul>
+                    <li>Feed your pet a balanced diet and provide fresh water daily.</li>
+                    <li>Schedule regular veterinary checkups and vaccinations.</li>
+                    <li>Keep your pet active with walks, playtime, and training.</li>
+                    <li>Groom your pet regularly to maintain hygiene and comfort.</li>
+                    <li>Monitor medication schedules and follow your vet’s advice.</li>
+                    <li>Provide a safe, loving environment and plenty of affection.</li>
+                    <li>Connect with other pet owners for support and advice!</li>
+                </ul>
+            </div>
+        </div>
+        <!-- Logout Section -->
+        <div id="logoutSection" style="display:none;">
+            <div class="logout-message">
+                <h2>You have been logged out.</h2>
+                <button class="logout-btn" id="backToLoginBtn">Back to Login</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Navigation and page logic
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const trackerSection = document.getElementById('trackerSection');
+        const customerSection = document.getElementById('customerSection');
+        const enquirySection = document.getElementById('enquirySection');
+        const reviewSection = document.getElementById('reviewSection');
+        const forumSection = document.getElementById('forumSection');
+        const aboutSection = document.getElementById('aboutSection');
+        const tipsSection = document.getElementById('tipsSection');
+        const logoutSection = document.getElementById('logoutSection');
+        const navBtns = document.getElementById('navBtns');
+        const petNav = document.getElementById('petNav');
+        const customerNav = document.getElementById('customerNav');
+        const enquiryNav = document.getElementById('enquiryNav');
+        const reviewNav = document.getElementById('reviewNav');
+        const forumNav = document.getElementById('forumNav');
+        const aboutNav = document.getElementById('aboutNav');
+        const tipsNav = document.getElementById('tipsNav');
+        const logoutNav = document.getElementById('logoutNav');
+        const backToLoginBtn = document.getElementById('backToLoginBtn');
+        const showRegister = document.getElementById('showRegister');
+        const backToLogin = document.getElementById('backToLogin');
+
+        function hideAllSections() {
+            trackerSection.style.display = 'none';
+            customerSection.style.display = 'none';
+            enquirySection.style.display = 'none';
+            reviewSection.style.display = 'none';
+            forumSection.style.display = 'none';
+            aboutSection.style.display = 'none';
+            tipsSection.style.display = 'none';
+            logoutSection.style.display = 'none';
+        }
+
+        function setActive(navBtn) {
+            [petNav, customerNav, enquiryNav, reviewNav, forumNav, aboutNav, tipsNav, logoutNav].forEach(btn => btn.classList.remove('active'));
+            navBtn.classList.add('active');
+        }
+
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            loginForm.style.display = 'none';
+            navBtns.style.display = 'flex';
+            hideAllSections();
+            trackerSection.style.display = 'block';
+            setActive(petNav);
+        });
+
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (document.getElementById('regPassword').value !== document.getElementById('regConfirmPassword').value) {
+                alert('Passwords do not match!');
+                return;
+            }
+            alert('Account created! You can now log in.');
+            registerForm.style.display = 'none';
+            loginForm.style.display = 'block';
+        });
+
+        showRegister.onclick = function() {
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'block';
+        };
+        backToLogin.onclick = function() {
+            registerForm.style.display = 'none';
+            loginForm.style.display = 'block';
+        };
+
+        petNav.addEventListener('click', function() {
+            setActive(petNav);
+            hideAllSections();
+            trackerSection.style.display = 'block';
+        });
+
+        customerNav.addEventListener('click', function() {
+            setActive(customerNav);
+            hideAllSections();
+            customerSection.style.display = 'block';
+        });
+
+        enquiryNav.addEventListener('click', function() {
+            setActive(enquiryNav);
+            hideAllSections();
+            enquirySection.style.display = 'block';
+        });
+
+        reviewNav.addEventListener('click', function() {
+            setActive(reviewNav);
+            hideAllSections();
+            reviewSection.style.display = 'block';
+        });
+
+        forumNav.addEventListener('click', function() {
+            setActive(forumNav);
+            hideAllSections();
+            forumSection.style.display = 'block';
+        });
+
+        aboutNav.addEventListener('click', function() {
+            setActive(aboutNav);
+            hideAllSections();
+            aboutSection.style.display = 'block';
+        });
+
+        tipsNav.addEventListener('click', function() {
+            setActive(tipsNav);
+            hideAllSections();
+            tipsSection.style.display = 'block';
+        });
+
+        logoutNav.addEventListener('click', function() {
+            setActive(logoutNav);
+            hideAllSections();
+            logoutSection.style.display = 'block';
+            navBtns.style.display = 'none';
+        });
+
+        backToLoginBtn.addEventListener('click', function() {
+            logoutSection.style.display = 'none';
+            loginForm.style.display = 'block';
+        });
+
+        // Forgotten password logic
+        document.getElementById('forgotPassword').onclick = function() {
+            alert('Password reset link sent to your email (demo).');
+        };
+
+        // Pet entry logic
+        const petForm = document.getElementById('petForm');
+        const petDetails = document.getElementById('petDetails');
+        petForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('petName').value;
+            const type = document.getElementById('petType').value;
+            const activity = document.getElementById('activity').value;
+            const dateTime = document.getElementById('dateTime').value;
+            const photo = document.getElementById('petPhoto').value || 'https://cdn-icons-png.flaticon.com/512/616/616408.png';
+            const plan = document.getElementById('petPlan').value;
+            const duration = document.getElementById('planDuration').value;
+            const unit = document.getElementById('planUnit').value;
+
+            const dt = new Date(dateTime);
+            const formattedDT = dt.toLocaleString();
+
+            const card = document.createElement('div');
+            card.className = 'pet-card';
+            card.innerHTML = `
+                <img class="pet-avatar" src="${photo}" alt="Pet Photo">
+                <div class="pet-info">
+                    <h3>${name} <span style="font-size:0.9em; color:#7c4dff;">(${type})</span></h3>
+                    <p><strong>Activity:</strong> ${activity}</p>
+                    <p><strong>Date & Time:</strong> ${formattedDT}</p>
+                    <div class="plan-section">
+                        <p><span class="plan-label">Plan:</span> ${plan}</p>
+                        <p><span class="plan-label">Duration:</span> ${duration} ${unit}</p>
+                    </div>
+                </div>
+            `;
+            petDetails.prepend(card);
+            petForm.reset();
+        });
+
+        // Customer entry logic
+        const customerForm = document.getElementById('customerForm');
+        const customerDetails = document.getElementById('customerDetails');
+        customerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('customerName').value;
+            const email = document.getElementById('customerEmail').value;
+            const phone = document.getElementById('customerPhone').value;
+            const address = document.getElementById('customerAddress').value;
+            const photo = document.getElementById('customerPhoto').value || 'https://cdn-icons-png.flaticon.com/512/194/194938.png';
+
+            const card = document.createElement('div');
+            card.className = 'customer-card';
+            card.innerHTML = `
+                <img class="customer-avatar" src="${photo}" alt="Customer Photo">
+                <div class="customer-info">
+                    <h3>${name}</h3>
+                    <p><strong>Email:</strong> ${email}</p>
+                    <p><strong>Phone:</strong> ${phone}</p>
+                    <p><strong>Address:</strong> ${address}</p>
+                </div>
+            `;
+            customerDetails.prepend(card);
+            customerForm.reset();
+        });
+
+        // Enquiry form logic
+        const contactForm = document.getElementById('contactForm');
+        const contactSuccess = document.getElementById('contactSuccess');
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            contactForm.style.display = 'none';
+            contactSuccess.style.display = 'block';
+        });
+
+        // User Reviews logic
+        const reviewForm = document.getElementById('reviewForm');
+        const reviewsList = document.getElementById('reviewsList');
+        reviewForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('reviewName').value;
+            const rating = document.getElementById('reviewRating').value;
+            const text = document.getElementById('reviewText').value;
+            const stars = "⭐".repeat(rating);
+
+            const card = document.createElement('div');
+            card.className = 'review-card';
+            card.innerHTML = `
+                <div class="review-info">
+                    <h3>${name} <span style="font-size:1em; color:#7c4dff;">${stars}</span></h3>
+                    <p>${text}</p>
+                </div>
+            `;
+            reviewsList.prepend(card);
+            reviewForm.reset();
+        });
+
+        // Community Forum logic
+        const forumForm = document.getElementById('forumForm');
+        const forumList = document.getElementById('forumList');
+        forumForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('forumName').value;
+            const topic = document.getElementById('forumTopic').value;
+            const message = document.getElementById('forumMessage').value;
+
+            const card = document.createElement('div');
+            card.className = 'forum-card';
+            card.innerHTML = `
+                <div class="forum-info">
+                    <h3>${topic} <span style="font-size:0.95em; color:#7c4dff;">by ${name}</span></h3>
+                    <p>${message}</p>
+                </div>
+            `;
+            forumList.prepend(card);
+            forumForm.reset();
+        });
+    </script>
+</body>
+</html>
